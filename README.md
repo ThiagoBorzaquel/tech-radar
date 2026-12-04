@@ -12,8 +12,8 @@ py -m http.server 8000
 
 Depois, abra `http://localhost:8000`.
 
-## Publicar no Vercel
+## Publicação e atualização automática
 
-Importe o repositório `ThiagoBorzaquel/tech-radar` no Vercel. Como o projeto é estático e o `index.html` está na raiz, não é necessário comando de build; deixe a pasta de saída como `.`.
+O Vercel publica automaticamente cada atualização da branch `main`; como o projeto é estático e o `index.html` está na raiz, não é necessário comando de build.
 
-O workflow em `.github/workflows/update.yml` também atualiza os dados periodicamente e publica no GitHub Pages.
+O workflow em `.github/workflows/update.yml` coleta os dados a cada 10 minutos, atualiza `data/data.json` e publica no GitHub Pages. Quando os dados mudam, ele os envia ao GitHub; essa atualização também aciona uma nova implantação no Vercel.
