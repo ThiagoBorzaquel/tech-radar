@@ -161,7 +161,7 @@ def feed(f):
     except Exception as e: print("erro feed", src, e)
     return out[:20]
 
-if __name__ == "__main__":
+def collect_data():
     with ThreadPoolExecutor(12) as ex:
         news, seen = [], {}
         for lst in ex.map(feed, FEEDS):
@@ -173,6 +173,13 @@ if __name__ == "__main__":
         parts = {k: ex.submit(safe, f) for k, f in (("crypto", crypto), ("security", security), ("ai", ai), ("dev", dev), ("space", space), ("games", games))}
         P = {k: v.result() for k, v in parts.items()}
     news.sort(key=lambda n: n["ts"], reverse=True)
-    json.dump(dict(updated=dt.datetime.now(UTC).isoformat(), quotes=quotes, crypto=P["crypto"] or {}, security=P["security"] or {}, ai=P["ai"] or {}, dev=P["dev"] or {}, space=P["space"] or [], games=P["games"] or {}, news=news[:250]),
-              open("data/data.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    print(len(quotes), "cotações,", len(news), "notícias")
+    return dict(updated=dt.datetime.now(UTC).isoformat(), quotes=quotes, crypto=P["crypto"] or {}, security=P["security"] or {}, ai=P["ai"] or {}, dev=P["dev"] or {}, space=P["space"] or [], games=P["games"] or {}, news=news[:250])
+
+def main():
+    data = collect_data()
+    with open("data/data.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print(len(data["quotes"]), "cotações,", len(data["news"]), "notícias")
+
+if __name__ == "__main__":
+    main()

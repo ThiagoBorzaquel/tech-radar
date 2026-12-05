@@ -12,8 +12,8 @@ py -m http.server 8000
 
 Depois, abra `http://localhost:8000`.
 
-## Publicação e atualização automática
+## Publicação e atualização dos dados
 
-O Vercel publica automaticamente cada atualização da branch `main`; como o projeto é estático e o `index.html` está na raiz, não é necessário comando de build.
+O Vercel publica automaticamente as mudanças de código na branch `main`. Em produção, `/api/data` coleta as fontes públicas sob demanda e usa cache de 10 minutos, com até 60 segundos de atualização em segundo plano.
 
-O workflow em `.github/workflows/update.yml` coleta os dados a cada 10 minutos, atualiza `data/data.json` e publica no GitHub Pages. Quando os dados mudam, ele os envia ao GitHub; essa atualização também aciona uma nova implantação no Vercel.
+O workflow em `.github/workflows/update.yml` também coleta e publica os dados a cada 10 minutos no GitHub Pages. Cada publicação usa um nome de arquivo versionado para evitar que o CDN sirva um JSON antigo. Em `localhost`, o site usa `data/data.json`.
