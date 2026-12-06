@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a1020"/>
+  <circle cx="932" cy="315" r="200" fill="none" stroke="#4cc3ff" stroke-width="8" opacity=".8"/>
+  <circle cx="932" cy="315" r="130" fill="none" stroke="#2ed17f" stroke-width="5" opacity=".75"/>
+  <path d="m850 390 88-180 137 164-94-29-131 45Z" fill="#e8eef9"/>
+  <text x="88" y="270" fill="#e8eef9" font-family="Arial,sans-serif" font-size="82" font-weight="700">TECH RADAR</text>
+  <text x="94" y="350" fill="#8fa0ba" font-family="Arial,sans-serif" font-size="34">Tecnologia, IA, cripto e cibersegurança</text>
+</svg>
