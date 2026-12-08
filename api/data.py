@@ -7,7 +7,7 @@ import time
 
 from scripts.update import collect_data
 
-CACHE_TTL_SECONDS = 600
+CACHE_TTL_SECONDS = 120
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "data.json"
 _cache = None
 _cache_at = 0

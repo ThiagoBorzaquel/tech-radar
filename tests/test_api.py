@@ -1,11 +1,34 @@
 import unittest
 from datetime import datetime, timezone
+from unittest.mock import patch
 
+import api.data as api_data
 from api.data import merge_failed_sections
 from api.health import health_payload
 
 
 class ApiReliabilityTests(unittest.TestCase):
+    def test_refreshes_snapshot_after_two_minutes(self):
+        cached = {
+            "updated": "old",
+            "quotes": [],
+            "news": [],
+            "sourceStatus": {"Feed": {"status": "ok"}},
+        }
+        fresh = {
+            "updated": "new",
+            "quotes": [],
+            "news": [],
+            "sourceStatus": {"Feed": {"status": "ok"}},
+        }
+        with patch.multiple(api_data, _cache=cached, _cache_at=79.0), \
+                patch.object(api_data.time, "monotonic", return_value=200.0), \
+                patch.object(api_data, "collect_data", return_value=fresh) as collect_data:
+            result = api_data.collect_cached()
+
+        self.assertEqual(result["updated"], "new")
+        collect_data.assert_called_once_with()
+
     def test_retains_last_good_news_when_all_feeds_fail(self):
         previous = {"quotes": [], "news": [{"title": "Good snapshot"}], "sourceStatus": {}}
         current = {
