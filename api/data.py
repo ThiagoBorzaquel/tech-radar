@@ -163,10 +163,10 @@ def merge_failed_sections(data, previous):
     return data
 
 
-def collect_cached():
+def collect_cached(force=False):
     global _cache, _cache_at
     with _cache_lock:
-        if _cache is not None and time.monotonic() - _cache_at < CACHE_TTL_SECONDS:
+        if not force and _cache is not None and time.monotonic() - _cache_at < CACHE_TTL_SECONDS:
             return _cache
 
         previous = _cache or load_disk_snapshot()
@@ -198,7 +198,7 @@ def collect_cached():
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
-            data = collect_cached()
+            data = collect_cached(force=True)
             body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
