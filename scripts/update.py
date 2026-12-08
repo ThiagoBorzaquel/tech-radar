@@ -331,7 +331,7 @@ def source_state(available, total, failures=None):
 def collect_data():
     with ThreadPoolExecutor(64) as ex:
         feed_futures = [ex.submit(fetch_feed, feed) for feed in FEEDS]
-        quote_futures = [ex.submit(quote, quote) for quote in Q]
+        quote_futures = [ex.submit(quote, item) for item in Q]
         parts = {key: ex.submit(safe, func) for key, func in (
             ("crypto", crypto), ("security", security), ("ai", ai), ("dev", dev),
             ("space", space), ("space_conditions", space_conditions), ("games", games),

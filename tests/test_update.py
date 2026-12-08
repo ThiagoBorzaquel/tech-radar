@@ -55,6 +55,25 @@ class FeedParserTests(unittest.TestCase):
         self.assertFalse(healthy)
 
 
+class CollectionTests(unittest.TestCase):
+    def test_submits_each_quote_to_quote_function(self):
+        first = update.Q[0]
+        with patch.object(update, "Q", [first]), \
+                patch.object(update, "FEEDS", []), \
+                patch.object(update, "quote", return_value=None) as quote, \
+                patch.object(update, "crypto", return_value={}), \
+                patch.object(update, "security", return_value={}), \
+                patch.object(update, "ai", return_value={}), \
+                patch.object(update, "dev", return_value={}), \
+                patch.object(update, "space", return_value=[]), \
+                patch.object(update, "space_conditions", return_value={}), \
+                patch.object(update, "games", return_value={}), \
+                patch.object(update, "services", return_value={}), \
+                patch.object(update, "defi", return_value={}):
+            update.collect_data()
+        quote.assert_called_once_with(first)
+
+
 class DataValidationTests(unittest.TestCase):
     def test_rejects_snapshot_when_all_sources_are_down(self):
         data = {"quotes": [], "news": [], "sourceStatus": {"RSS": {"status": "down"}}}
