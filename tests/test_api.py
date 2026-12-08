@@ -22,28 +22,22 @@ class ApiReliabilityTests(unittest.TestCase):
             response_handler.do_GET()
 
         response_handler.send_header.assert_any_call("Cache-Control", "no-store")
-        collect_cached.assert_called_once_with(force=True)
+        collect_cached.assert_called_once_with()
 
-    def test_force_refreshes_snapshot_even_when_cache_is_fresh(self):
+    def test_reuses_fresh_snapshot_without_collecting(self):
         cached = {
-            "updated": "old",
-            "quotes": [],
-            "news": [],
-            "sourceStatus": {"Feed": {"status": "ok"}},
-        }
-        fresh = {
-            "updated": "new",
+            "updated": "cached",
             "quotes": [],
             "news": [],
             "sourceStatus": {"Feed": {"status": "ok"}},
         }
         with patch.multiple(api_data, _cache=cached, _cache_at=199.0), \
                 patch.object(api_data.time, "monotonic", return_value=200.0), \
-                patch.object(api_data, "collect_data", return_value=fresh) as collect_data:
-            result = api_data.collect_cached(force=True)
+                patch.object(api_data, "collect_data") as collect_data:
+            result = api_data.collect_cached()
 
-        self.assertEqual(result["updated"], "new")
-        collect_data.assert_called_once_with()
+        self.assertEqual(result["updated"], "cached")
+        collect_data.assert_not_called()
 
     def test_health_endpoint_disables_http_caching(self):
         response_handler = api_health.handler.__new__(api_health.handler)

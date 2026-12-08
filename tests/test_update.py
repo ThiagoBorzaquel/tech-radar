@@ -1,7 +1,18 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
+
 
 from scripts import update
+
+
+class RequestTests(unittest.TestCase):
+    def test_get_uses_short_timeout(self):
+        response = MagicMock()
+        response.read.return_value = b"ok"
+        with patch.object(update.urllib.request, "urlopen", return_value=response) as urlopen:
+            self.assertEqual(update.get("https://example.com"), b"ok")
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], update.REQUEST_TIMEOUT_SECONDS)
+        self.assertEqual(update.REQUEST_TIMEOUT_SECONDS, 8)
 
 
 class FeedParserTests(unittest.TestCase):

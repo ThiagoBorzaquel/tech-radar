@@ -6,12 +6,13 @@ Dev: Hacker News, GitHub | Espaço: Launch Library 2 | Notícias: RSS/Atom públ
 import csv, io, json, re, os, email.utils, datetime as dt, urllib.request, urllib.parse as up, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 UTC = dt.timezone.utc
+REQUEST_TIMEOUT_SECONDS = 8
 UA = {"User-Agent": "Mozilla/5.0 (compatible; TechRadar/1.0)"}
 def get(u):
     h = dict(UA)
     if "api.github.com" in u and os.environ.get("GITHUB_TOKEN"): h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
     if "services.nvd.nist.gov" in u and os.environ.get("NVD_API_KEY"): h["apiKey"] = os.environ["NVD_API_KEY"]
-    return urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=25).read()
+    return urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=REQUEST_TIMEOUT_SECONDS).read()
 J = lambda u: json.loads(get(u))
 def safe(f, d=None):
     try: return f()
@@ -328,18 +329,23 @@ def source_state(available, total, failures=None):
                 available=available, total=total, failures=failures or [])
 
 def collect_data():
-    with ThreadPoolExecutor(12) as ex:
-        news, seen = [], {}
-        feed_results = list(ex.map(fetch_feed, FEEDS))
-        for lst, _ in feed_results:
-            for n in lst:
-                k = re.sub(r"\W+", "", n["title"].lower())[:60]
-                if k in seen: seen[k]["tags"] = sorted(set(seen[k]["tags"]) | set(n["tags"]))
-                else: seen[k] = n; news.append(n)
-        quote_results = list(ex.map(quote, Q))
-        quotes = [q for q in quote_results if q]
-        parts = {k: ex.submit(safe, f) for k, f in (("crypto", crypto), ("security", security), ("ai", ai), ("dev", dev), ("space", space), ("space_conditions", space_conditions), ("games", games), ("services", services), ("defi", defi))}
-        P = {k: v.result() for k, v in parts.items()}
+    with ThreadPoolExecutor(64) as ex:
+        feed_futures = [ex.submit(fetch_feed, feed) for feed in FEEDS]
+        quote_futures = [ex.submit(quote, quote) for quote in Q]
+        parts = {key: ex.submit(safe, func) for key, func in (
+            ("crypto", crypto), ("security", security), ("ai", ai), ("dev", dev),
+            ("space", space), ("space_conditions", space_conditions), ("games", games),
+            ("services", services), ("defi", defi))}
+        feed_results = [future.result() for future in feed_futures]
+        quote_results = [future.result() for future in quote_futures]
+        P = {key: future.result() for key, future in parts.items()}
+    news, seen = [], {}
+    for lst, _ in feed_results:
+        for n in lst:
+            k = re.sub(r"\W+", "", n["title"].lower())[:60]
+            if k in seen: seen[k]["tags"] = sorted(set(seen[k]["tags"]) | set(n["tags"]))
+            else: seen[k] = n; news.append(n)
+    quotes = [q for q in quote_results if q]
     news.sort(key=lambda n: n["ts"], reverse=True)
     crypto_data = P["crypto"] or {}
     security_data = P["security"] or {}

@@ -198,7 +198,7 @@ def collect_cached(force=False):
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
-            data = collect_cached(force=True)
+            data = collect_cached()
             body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
