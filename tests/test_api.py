@@ -1,13 +1,44 @@
 import unittest
 from datetime import datetime, timezone
-from unittest.mock import patch
+from io import BytesIO
+from unittest.mock import Mock, patch
 
 import api.data as api_data
+import api.health as api_health
 from api.data import merge_failed_sections
 from api.health import health_payload
 
 
 class ApiReliabilityTests(unittest.TestCase):
+    def test_data_endpoint_disables_http_caching(self):
+        response_handler = api_data.handler.__new__(api_data.handler)
+        response_handler.send_response = Mock()
+        response_handler.send_header = Mock()
+        response_handler.end_headers = Mock()
+        response_handler.wfile = BytesIO()
+        data = {"updated": "now", "quotes": [], "news": [], "sourceStatus": {}}
+
+        with patch.object(api_data, "collect_cached", return_value=data):
+            response_handler.do_GET()
+
+        response_handler.send_header.assert_any_call("Cache-Control", "no-store")
+
+    def test_health_endpoint_disables_http_caching(self):
+        response_handler = api_health.handler.__new__(api_health.handler)
+        response_handler.send_response = Mock()
+        response_handler.send_header = Mock()
+        response_handler.end_headers = Mock()
+        response_handler.wfile = BytesIO()
+        data = {
+            "updated": datetime.now(timezone.utc).isoformat(),
+            "sourceStatus": {"Feed": {"status": "ok"}},
+        }
+
+        with patch.object(api_health, "collect_cached", return_value=data):
+            response_handler.do_GET()
+
+        response_handler.send_header.assert_any_call("Cache-Control", "no-store")
+
     def test_refreshes_snapshot_after_two_minutes(self):
         cached = {
             "updated": "old",
