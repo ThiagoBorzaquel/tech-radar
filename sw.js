@@ -1,4 +1,5 @@
-const CACHE_NAME = "tech-radar-v1";
+const CACHE_NAME = "tech-radar-v2"; // bump para invalidar shells de deploys anteriores
+// ponytail: incremento manual por release; automatizar com hash do build se releases frequentes.
 const BASE_PATH = self.location.pathname.startsWith("/tech-radar/") ? "/tech-radar" : "";
 const APP_SHELL = [BASE_PATH + "/", BASE_PATH + "/manifest.webmanifest", BASE_PATH + "/assets/pwa-icon.svg"];
 const DATA_CACHE_KEY = "/__tech-radar-last-good-data";
