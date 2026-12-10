@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - name: Test parsers and static build
         run: python -m unittest discover -s tests -v
@@ -22,8 +22,9 @@ jobs:
           DATA_VERSION: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           python scripts/build.py --output _site --data-version "$DATA_VERSION" --base-path /tech-radar
-      - uses: actions/upload-pages-artifact@v4
-        with: {name: tech-radar-pages, path: _site}
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+      - name: Wait for Pages artifact availability
+        run: sleep 5
       - id: d
         uses: actions/deploy-pages@v4
-        with: {artifact_name: tech-radar-pages}

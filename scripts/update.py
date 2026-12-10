@@ -414,9 +414,6 @@ def main():
         print(f"::warning title=Falha em feeds RSS/Atom::{failures}")
     with open("data/data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    os.system("git add data/data.json")
-    os.system("git commit -m \"Update data/data.json\"")
-    os.system("git push origin main")
     print(len(data["quotes"]), "cotações,", len(data["news"]), "notícias")
 
 if __name__ == "__main__":

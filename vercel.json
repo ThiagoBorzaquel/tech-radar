@@ -1,12 +1,5 @@
 {
   "buildCommand": "python scripts/build.py --output dist",
-"buildCommand": "python scripts/build.py --output dist",
-    "crons": [
-      {
-        "path": "/",
-        "schedule": "*/10 * * * *"
-      }
-    ]
   "outputDirectory": "dist",
   "headers": [
     {
